@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spark - Fast Grocery Delivery</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background:#f5f7fa;
+            color:#1f2937;
+        }
+
+        header{
+            position:sticky;
+            top:0;
+            z-index:1000;
+            background:#ffffff;
+            box-shadow:0 2px 10px rgba(0,0,0,0.08);
+            padding:15px 6%;
+        }
+
+        .navbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:20px;
+        }
+
+        .logo{
+            font-size:32px;
+            font-weight:bold;
+            color:#22c55e;
+        }
+
+        .search-box{
+            flex:1;
+            max-width:500px;
+        }
+
+        .search-box input{
+            width:100%;
+            padding:12px 18px;
+            border:2px solid #e5e7eb;
+            border-radius:30px;
+            outline:none;
+            font-size:16px;
+        }
+
+        .search-box input:focus{
+            border-color:#22c55e;
+        }
+
+        .cart-btn{
+            background:#22c55e;
+            color:#fff;
+            border:none;
+            padding:12px 20px;
+            border-radius:30px;
+            font-size:16px;
+            font-weight:bold;
+        }
+
+        .hero{
+            background:linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1600&auto=format&fit=crop");
+            background-size:cover;
+            background-position:center;
+            color:#fff;
+            text-align:center;
+            padding:80px 20px;
+        }
+
+        .hero h1{
+            font-size:48px;
+            margin-bottom:15px;
+        }
+
+        .hero p{
+            font-size:20px;
+        }
+
+        .categories,
+        .products{
+            padding:50px 6%;
+        }
+
+        .categories h2,
+        .products h2{
+            margin-bottom:30px;
+            font-size:30px;
+        }
+        .category-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+        .category-list{
+            display:flex;
+            gap:25px;
+            overflow-x:auto;
+            padding-bottom:10px;
+        }
+
+        .category-list::-webkit-scrollbar{
+            height:6px;
+        }
+
+        .category-list::-webkit-scrollbar-thumb{
+            background:#22c55e;
+            border-radius:10px;
+        }
+
+        .category-item{
+            min-width:110px;
+            text-align:center;
+        }
+
+        .category-item img{
+            width:100px;
+            height:100px;
+            object-fit:cover;
+            border-radius:50%;
+            border:4px solid #22c55e;
+            transition:0.3s;
+        }
+
+        .category-item img:hover{
+            transform:scale(1.08);
+        }
+
+        .category-item p{
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+        .product-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+            gap:25px;
+        }
+
+        .product-card{
+            background:#fff;
+            border-radius:15px;
+            overflow:hidden;
+            box-shadow:0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .product-card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+        }
+
+        .product-info{
+            padding:18px;
+        }
+
+        .product-info h3{
+            margin-bottom:10px;
+        }
+
+        .price{
+            color:#22c55e;
+            font-size:22px;
+            font-weight:bold;
+            margin-bottom:15px;
+        }
+
+        .cart-controls{
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .qty-btn{
+            width:36px;
+            height:36px;
+            border:none;
+            border-radius:50%;
+            background:#22c55e;
+            color:#fff;
+            font-size:22px;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        .qty-btn:hover{
+            background:#16a34a;
+        }
+
+        .quantity{
+            min-width:25px;
+            text-align:center;
+            font-size:18px;
+            font-weight:bold;
+        }
+
+        .remove-btn{
+            margin-left:auto;
+            border:none;
+            background:#ef4444;
+            color:#fff;
+            padding:10px 14px;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        .remove-btn:hover{
+            background:#dc2626;
+        }
+
+        footer{
+            background:#1f2937;
+            color:#fff;
+            text-align:center;
+            padding:25px;
+            margin-top:40px;
+        }
+
+        @media (max-width:768px){
+
+            .navbar{
+                flex-direction:column;
+            }
+
+            .search-box{
+                width:100%;
+                max-width:100%;
+            }
+
+            .hero h1{
+                font-size:34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="navbar">
+
+        <div class="logo">SparkN</div>
+
+        <div class="search-box">
+            <input type="text" placeholder="Search groceries...">
+        </div>
+
+        <button class="cart-btn">
+            Cart (<span id="cartCount">0</span>)
+        </button>
+
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Groceries Delivered in Minutes</h1>
+    <p>Fresh products and daily essentials at your doorstep.</p>
+</section>
+
+<section class="categories">
+    <h2>Shop by Category</h2>
+
+    <a href="home.html" class="category-link"></a>
+    <div class="category-list">
+        <div class="category-item">
+            <img src="https://www.shutterstock.com/image-vector/green-home-icon-sign-on-600nw-2502356071.jpg" alt="Home">
+            <p>Home</p>
+        </div>
+    </a>
+
+        <a href="vegetables.html" class="category-link">
+         <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=500&auto=format&fit=crop" alt="Vegetables">
+            <p>Vegetables</p>
+        </div>
+        </a>
+
+        <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?q=80&w=500&auto=format&fit=crop" alt="Fruits">
+            <p>Fruits</p>
+        </div>
+
+        <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?q=80&w=500&auto=format&fit=crop" alt="Meat">
+            <p>Meat</p>
+        </div>
+
+        <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707?q=80&w=500&auto=format&fit=crop" alt="Snacks">
+            <p>Snacks</p>
+        </div>
+
+        <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1583947582886-f40ec95dd752?q=80&w=500&auto=format&fit=crop" alt="Household">
+            <p>Household</p>
+        </div>
+
+        <div class="category-item">
+            <img src="https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?q=80&w=500&auto=format&fit=crop" alt="Toys">
+            <p>Toys</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="products">
+
+    <h2>Popular Products</h2>
+
+    <div class="product-grid">
+
+        <div class="product-card">
+            <img src="https://images-prod.healthline.com/hlcmsresource/images/AN_images/tomatoes-1296x728-feature.jpg" alt="Tomatoes">
+
+            <div class="product-info">
+                <h3>Fresh Tomatoes</h3>
+                <div class="price">₹45/kg</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?q=80&w=800&auto=format&fit=crop" alt="Apples">
+
+            <div class="product-info">
+                <h3>Red Apples</h3>
+                <div class="price">₹180/kg</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://m.media-amazon.com/images/I/815V9EawbJL._AC_UF894,1000_QL80_.jpg" alt="Milk">
+
+            <div class="product-info">
+                <h3>Fresh Milk</h3>
+                <div class="price">₹60</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <img src="https://www.bbassets.com/media/uploads/p/xl/40162924_7-britannia-100-whole-wheat-bread.jpg" alt="Bread">
+
+            <div class="product-info">
+                <h3>Whole Wheat Bread</h3>
+                <div class="price">₹40</div>
+
+                <div class="cart-controls">
+                    <button class="qty-btn minus">−</button>
+                    <span class="quantity">0</span>
+                    <button class="qty-btn plus">+</button>
+                    <button class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>&copy; 2026 SparkN - Fast Grocery Delivery</p>
+</footer>
+
+<script>
+    const cartCount = document.getElementById("cartCount");
+
+    function updateCartCount() {
+        let total = 0;
+
+        document.querySelectorAll(".quantity").forEach(item => {
+            total += Number(item.textContent);
+        });
+
+        cartCount.textContent = total;
+    }
+
+    document.querySelectorAll(".product-card").forEach(card => {
+
+        const quantity = card.querySelector(".quantity");
+        const plusBtn = card.querySelector(".plus");
+        const minusBtn = card.querySelector(".minus");
+        const removeBtn = card.querySelector(".remove-btn");
+
+        plusBtn.addEventListener("click", () => {
+            quantity.textContent = Number(quantity.textContent) + 1;
+            updateCartCount();
+        });
+
+        minusBtn.addEventListener("click", () => {
+            let value = Number(quantity.textContent);
+
+            if (value > 0) {
+                quantity.textContent = value - 1;
+                updateCartCount();
+            }
+        });
+
+        removeBtn.addEventListener("click", () => {
+            quantity.textContent = 0;
+            updateCartCount();
+        });
+    });
+</script>
+
+</body>
+</html>
